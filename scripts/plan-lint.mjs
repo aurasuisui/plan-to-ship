@@ -98,6 +98,29 @@ if (!/版本判定|PATCH|MINOR|MAJOR/i.test(text)) warn(1, '没看到版本判�
 // 7. cut list
 if (!/砍尾|不可砍|可砍|cut list|scope cut/i.test(text)) warn(1, '没看到砍尾顺序');
 
+// 8. 待执行 queue (B-class actions awaiting a go-ahead)
+const q = find(/待执行/);
+if (!q.length) {
+  warn(1, '没看到「待执行」小节(B 类动作无处排队)');
+} else {
+  const pIds = [];
+  for (const s of q) {
+    for (const r of s.rows) {
+      if (/^\|?\s*-{3,}/.test(r.cells[0])) continue; // separator
+      const m = r.cells[0].match(/\*\*(P[^*|]+)\*\*/) || r.cells[0].match(/^(P[0-9]+(?:\.[0-9]+)?(?:-[A-Za-z0-9]+)?)\b/);
+      if (!m) continue;
+      pIds.push(m[1]);
+      if (r.cells.length < 6) {
+        err(r.line, `待执行 ${m[1]} 只有 ${r.cells.length} 列,应有 6 列(ID/动作/目标/回滚/验证/状态)`);
+      } else {
+        if (blank(r.cells[3])) err(r.line, `待执行 ${m[1]} 缺回滚命令(写不出回滚命令的动作应降为 C 类)`);
+        if (blank(r.cells[4])) err(r.line, `待执行 ${m[1]} 缺验证命令`);
+      }
+    }
+  }
+  if (!pIds.length) warn(1, '有「待执行」小节但没识别到 P 编号');
+}
+
 const summary = `plan-lint: ${errors.length} error(s), ${warnings.length} warning(s) — ${file}`;
 for (const w of warnings) console.log('warn  ' + w);
 for (const e of errors) console.log('ERROR ' + e);
