@@ -5,6 +5,9 @@
 一个给 AI coding agent 用的 skill：**主会话 ↔ 子智能体协作协议**。
 它回答一个问题——当工作要交给子智能体时，谁定标准、谁干活、谁来验收、证据长什么样。
 
+两件事它都管：**这一个里程碑做对了吗**（证据、边界、判分权），和**我们还在往最初那个目标走吗**（目标回看、偏离升级、版本切换确认）。
+后者是 v0.3.0 补的——协议原先能拦住「单步越界」，拦不住「方向偏移」。
+
 **来源**：参加 **MoonBit 黑客松**（OSC 2026，2026-10）期间，用真实项目的 v0.2.2 发布周期跑出来的流程沉淀。
 踩过的坑都固化在 `references/failure-modes.md`。
 
@@ -26,8 +29,8 @@
 SKILL.md                        协议主体：角色边界、生命周期、铁律
 references/
   onboarding-a-session.md       把一个新会话带进方向：验证 → 复述 → 再开工
-  brief-template.md             派单模板（范围 / 禁止 / 验收 / 停下点）
-  review-checklist.md           审核八查（每条给命令）
+  brief-template.md             派单模板（范围 / 禁止 / 验收 / 停下点 / 总目标）
+  review-checklist.md           审核九查（每条给命令），第 9 条查「做的是不是该做的」
   plan-template.md              契约骨架（七块）
   failure-modes.md              失败模式库（症状 → 机制 → 对策）
 scripts/
@@ -48,7 +51,7 @@ examples/
 主会话：侦察 → 写契约 → plan-lint → 停下问「是否开始执行」
 
 你：开始执行
-主会话：派 M1 给子智能体 → 收四件输出 → 自己复跑 → 判 ✅ / 驳回 → 下一个
+主会话：派 M1 给子智能体 → 收四件输出 → 自己复跑 → 回看目标 → 判 ✅ / 驳回 → 下一个
 ```
 
 触发不需要逐字匹配：「定个修复计划」「拆成几个里程碑」「派子智能体去做」「开始动工」都算。
@@ -77,7 +80,8 @@ node scripts/collect-evidence.mjs HEAD~1       # 生成 evidence.md
 A **main-session ↔ subagent collaboration protocol** for coding agents: the main session writes a
 contract with executable exit criteria, briefs one milestone at a time, then independently re-runs
 the checks instead of trusting the report — and alone owns the status board.
-Includes templates, an 8-point review checklist, a failure-mode library, and three small scripts.
+Includes templates, a 9-point review checklist (the ninth asks whether the work advanced the stated goal,
+not just whether it met its exit criteria), a failure-mode library, and three small scripts.
 
 Distilled from shipping a real library's release during the **MoonBit hackathon (OSC 2026)**.
 
