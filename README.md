@@ -35,8 +35,11 @@ references/
   plan-template.md              契约骨架（七块）
   failure-modes.md              失败模式库（症状 → 机制 → 对策）
 examples/
-  plan.example.md               一份最小契约
-  brief.example.md              一份派单
+  plan.example.md                       一份最小契约
+  plan.unattended.example.md            无人值守示例：「待执行」表齐全
+  plan.unattended-missing-rollback.example.md
+                                        同一份但缺回滚命令，看它会怎样
+  brief.example.md                      一份派单
 
 **不带任何脚本**——判据靠读，不靠跑。换平台、换运行时都不用改一行。
 ```
