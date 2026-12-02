@@ -33,13 +33,11 @@ references/
   review-checklist.md           审核九查（每条给命令），第 9 条查「做的是不是该做的」
   plan-template.md              契约骨架（七块）
   failure-modes.md              失败模式库（症状 → 机制 → 对策）
-scripts/
-  plan-lint.mjs                 契约自检
-  run-gates.mjs                 顺序跑门禁
-  collect-evidence.mjs          收原始证据
 examples/
   plan.example.md               一份最小契约
   brief.example.md              一份派单
+
+**不带任何脚本**——判据靠读，不靠跑。换平台、换运行时都不用改一行。
 ```
 
 ## 装与用
@@ -48,7 +46,7 @@ examples/
 
 ```
 你：制定计划
-主会话：侦察 → 写契约 → plan-lint → 停下问「是否开始执行」
+主会话：侦察 → 写契约 → 自检 → 停下问「是否开始执行」
 
 你：开始执行
 主会话：派 M1 给子智能体 → 收四件输出 → 自己复跑 → 回看目标 → 判 ✅ / 驳回 → 下一个
@@ -57,16 +55,6 @@ examples/
 触发不需要逐字匹配：「定个修复计划」「拆成几个里程碑」「派子智能体去做」「开始动工」都算。
 
 **不适用**：单文件小改、方案还没定的探索期、写不出任何可执行验收命令的活。
-
-### 脚本单独也能用
-
-```bash
-node scripts/plan-lint.mjs path/to/plan.md     # 0 error 才准派单
-node scripts/run-gates.mjs gates.txt           # 一行一条命令
-node scripts/collect-evidence.mjs HEAD~1       # 生成 evidence.md
-```
-
-脚本只做机械检查，输出里**不出现 ✅/❌** —— 判分永远由人做。
 
 ## 深入阅读
 
@@ -81,7 +69,7 @@ A **main-session ↔ subagent collaboration protocol** for coding agents: the ma
 contract with executable exit criteria, briefs one milestone at a time, then independently re-runs
 the checks instead of trusting the report — and alone owns the status board.
 Includes templates, a 9-point review checklist (the ninth asks whether the work advanced the stated goal,
-not just whether it met its exit criteria), a failure-mode library, and three small scripts.
+not just whether it met its exit criteria), and a failure-mode library. No scripts ship with it, so it loads anywhere.
 
 Distilled from shipping a real library's release during the **MoonBit hackathon (OSC 2026)**.
 
