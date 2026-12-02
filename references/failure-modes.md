@@ -33,3 +33,5 @@
 | 子智能体「顺手」改了范围外文件 | 没写禁止清单,也没写异常即停 | 两条都写;回来查 diff 边界 |
 | 出口条件写得很清楚、也能通过,但和目标无关 | 写派单的人想不到,执行的人看不到目标,没人能发现 | 派单给出目标原文 + 赋予停止权(不是决定权);审核第 9 条回看 |
 | 新版开工,目标被默默换成功能列表 | 版本边界没做显式确认 | 新计划的目标行只能「继承上一版」或「写明为什么推翻」 |
+| 读中文路径或中文内容文件报 `invalid UTF-8 text`(报告 §5.2:3570 次工具错误里 16 次 = 0.45%,**全部**落在中文路径/中文内容文件上) | Windows 本地文件是 GBK(CP936)而不是 UTF-8,工具按 UTF-8 硬解就抛;路径里带中文时,失败常被误记成「模型不懂中文」 | 先探编码再读:`[Text.UTF8Encoding]::new($false,$true).GetString([IO.File]::ReadAllBytes($f))` 抛异常就用 `[Text.Encoding]::GetEncoding(936).GetString([IO.File]::ReadAllBytes($f))` 显式解码;写报告时记「编码假设错」,不记「模型中文差」;命令见 `references/review-checklist.md` 第 6 条 |
+| `.ps1` 里中文乱码,或报 `The string is missing the terminator` | PowerShell 5.1 对**无 BOM** 的脚本按系统 ANSI(GBK)解码,中文被拆成两个非法字节,引号提前闭合,解析器认为字符串没结束(M4 在 `verify.ps1` 上实测) | 脚本一律存成 **UTF-8 with BOM**;审核逐个判 `$b=[IO.File]::ReadAllBytes($f); $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF`,不成立就判红;命令见 `references/review-checklist.md` 第 6 条 |
